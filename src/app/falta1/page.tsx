@@ -8,7 +8,20 @@ export default function Falta1(){
  const s=useRows(()=>db.from('partidos').select('*').gt('cupos',0).gt('fecha',new Date().toISOString()).order('fecha'),mock)
  const sumar=async(id:string)=>{if(!perfil)return location.assign('/perfil');if(await run(db.rpc('sumarme',{p_partido:id}),'¡Adentro!'))s.load()}
  const share=(p:any)=>window.open('https://wa.me/?text='+encodeURIComponent(`Falta ${p.cupos} (${p.posicion}) en ${p.zona}, ${fecha(p.fecha)}. Sumate: ${location.origin}/falta1#${p.id}`))
- const publicar=async(f:FormData)=>{if(await run(db.from('partidos').insert({...Object.fromEntries(f),fecha:new Date(f.get('fecha') as string).toISOString(),capitan_a:perfil.id,equipo_a:[perfil.id]}),'Publicado')){set(false);s.load()}}
+ const publicar = async (f: FormData) => {
+  const payload = {
+    posicion: String(f.get('posicion') ?? ''),
+    zona: String(f.get('zona') ?? ''),
+    cupos: Number(f.get('cupos') ?? 1),
+    fecha: new Date(String(f.get('fecha') ?? '')).toISOString(),
+    capitan_a: perfil.id,
+    equipo_a: [perfil.id],
+  };
+  if (await run(db.from('partidos').insert(payload), 'Publicado')) {
+    set(false);
+    s.load();
+  }
+};
  return <><h1 className="text-3xl font-black">Falta 1</h1>
   <button className="btn" onClick={()=>perfil?set(true):location.assign('/perfil')}>Publicar Falta 1</button><Estado s={s}/>
   {s.rows.map(p=><article key={p.id} id={p.id} className="card space-y-2"><h2 className="text-xl font-black">{p.posicion}, faltan {p.cupos}</h2><p>{p.zona}, {fecha(p.fecha)}</p>
