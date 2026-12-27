@@ -10,7 +10,18 @@ export default function Vestuario(){
   const path=`${perfil.id}/clasificados/${crypto.randomUUID()}`
   const {error}=await db.storage.from('avatars').upload(path,file);if(error)return alert(error.message)
   const foto_url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl
-  if(await run(db.from('clasificados').insert({...Object.fromEntries(f),foto_url,user_id:perfil.id}),'Publicado')){set(false);s.load()}}
+  const payload = {
+  titulo: String(f.get('titulo') ?? ''),
+  precio: Number(f.get('precio') ?? 0),
+  zona: String(f.get('zona') ?? ''),
+  descripcion: String(f.get('descripcion') ?? ''),
+  foto_url,
+  user_id: perfil.id,
+};
+if (await run(db.from('clasificados').insert(payload), 'Publicado')) {
+  set(false);
+  s.load();
+}
  return <><h1 className="text-3xl font-black">Vestuario</h1><p className="card text-sm font-bold">La app no intermedia pagos ni entregas. Coordiná directo y revisá el producto antes de pagar.</p>
   <button className="btn" onClick={()=>perfil?set(true):location.assign('/perfil')}>Publicar</button><Estado s={s}/>
   {s.rows.map(c=><article key={c.id} className="card space-y-2">{c.foto_url&&<img src={c.foto_url} alt={c.titulo} className="h-48 w-full rounded-lg object-cover"/>}
