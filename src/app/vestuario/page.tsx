@@ -21,7 +21,7 @@ export default function Vestuario(){
 if (await run(db.from('clasificados').insert(payload), 'Publicado')) {
   set(false);
   s.load();
-}
+};
  return <><h1 className="text-3xl font-black">Vestuario</h1><p className="card text-sm font-bold">La app no intermedia pagos ni entregas. Coordiná directo y revisá el producto antes de pagar.</p>
   <button className="btn" onClick={()=>perfil?set(true):location.assign('/perfil')}>Publicar</button><Estado s={s}/>
   {s.rows.map(c=><article key={c.id} className="card space-y-2">{c.foto_url&&<img src={c.foto_url} alt={c.titulo} className="h-48 w-full rounded-lg object-cover"/>}
