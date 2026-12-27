@@ -16,7 +16,14 @@ export default function Perfil(){
   const {error}=await db.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg'})
   if(error)return alert(error.message)
   await db.from('profiles').update({avatar_url:db.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}).eq('id',p.id);reload()}
- const guardar=async(f:FormData)=>{if(await run(db.from('profiles').update(Object.fromEntries(f)).eq('id',p.id),'Guardado'))reload()}
+ const guardar = async (f: FormData) => {
+  const payload = {
+    nombre: String(f.get('nombre') ?? ''),
+    posicion: String(f.get('posicion') ?? ''),
+    zona: String(f.get('zona') ?? ''),
+  };
+  if (await run(db.from('profiles').update(payload).eq('id', p.id), 'Guardado')) reload();
+};
  const resultado=async(f:FormData)=>{const n=(k:string)=>Number(f.get(k));const mios=p.id===ult.capitan_a?n('a'):n('b')
   if(n('goles')>mios)return alert('Tus goles no pueden superar los de tu equipo')
   if(await run(db.rpc('cargar_resultado',{p_partido:ult.id,p_a:n('a'),p_b:n('b'),p_goles:n('goles')}),'Resultado cargado')){set(false);setU(null);reload()}}
